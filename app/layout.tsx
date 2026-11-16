@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Albert_Sans, Manrope } from "next/font/google";
+import { Figtree, Montserrat } from "next/font/google";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css"; // first: declares the cascade-layer order Astryx relies on
 import { SiteTheme } from "./astryx/themes";
 
-// Three weights in running use: Albert Sans 600 for display, Manrope 400 and 700.
-const display = Albert_Sans({ variable: "--font-albert", subsets: ["latin"], weight: ["600"], display: "swap" });
-const sans = Manrope({ variable: "--font-manrope", subsets: ["latin"], weight: ["400", "700"], display: "swap" });
+// Stone theme fonts: Montserrat for headings, Figtree for body.
+const display = Montserrat({ variable: "--font-heading-face", subsets: ["latin"], weight: ["600", "700"], display: "swap" });
+const sans = Figtree({ variable: "--font-body-face", subsets: ["latin"], weight: ["400", "600", "700"], display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
