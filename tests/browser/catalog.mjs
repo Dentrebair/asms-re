@@ -19,21 +19,27 @@ const cdp = (method, params = {}) => new Promise((res) => { const id = ++seq; pe
 const js = async (expression) => (await cdp("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result?.result?.value;
 const go = async (url) => { await cdp("Page.navigate", { url }); await sleep(1500); };
 const visible = `[...document.querySelectorAll('.card-grid > li')].filter(li => !li.hidden).map(li => li.querySelector('h3').textContent)`;
-// Astryx controls: a Selector is a combobox button whose own listbox (aria-controls) holds
-// the options; the property-type choice is a RadioList in the filter sidebar, labelled
-// "Name (count)".
-const radioLabel = `(i) => (document.getElementById(i.getAttribute('aria-labelledby'))?.textContent ?? '').replace(/ \\(\\d+\\)$/, '')`;
+// Maison catalogue: property types are text tabs ("Label" + count) in the bar; search
+// and the detailed filters sit in the Refine drawer, opened on demand. An Astryx Selector
+// is a combobox button whose own listbox (aria-controls) holds the options.
+const tabLabel = `(b) => b.textContent.replace(/\\d+$/, '').trim()`;
+const openRefine = async () => {
+  if (await js(`!!document.querySelector('.catalog-refine') && document.querySelector('.catalog-refine').getClientRects().length > 0`)) return;
+  await js(`[...document.querySelectorAll('.catalog-bar button')].find(b => b.textContent.startsWith('Refine')).click()`);
+  await sleep(500);
+};
 const setSelect = async (label, option) => {
+  if (label !== "Sort by") await openRefine();
   const trigger = `document.getElementById([...document.querySelectorAll('.catalog label')].find(x=>x.textContent===${JSON.stringify(label)}).htmlFor)`;
   await js(`${trigger}.click()`);
   await sleep(250);
   await js(`[...document.getElementById(${trigger}.getAttribute('aria-controls')).querySelectorAll('[role=option]')].find(o=>o.textContent.trim()===${JSON.stringify(option)}).click()`);
 };
-const type = (value) => js(`(() => { const el = document.querySelector('.catalog-side input[type=search]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el, ${JSON.stringify(value)}); el.dispatchEvent(new Event('input',{bubbles:true})); })()`);
-const tab = (label) => js(`[...document.querySelectorAll('.catalog-side input[type=radio]')].find(i => (${radioLabel})(i) === ${JSON.stringify(label)}).click()`);
-const activeTab = () => js(`(${radioLabel})(document.querySelector('.catalog-side input[type=radio]:checked'))`);
+const type = async (value) => { await openRefine(); await js(`(() => { const el = document.querySelector('.catalog-refine input[type=search]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el, ${JSON.stringify(value)}); el.dispatchEvent(new Event('input',{bubbles:true})); })()`); };
+const tab = (label) => js(`[...document.querySelectorAll('.catalog-types button')].find(b => (${tabLabel})(b) === ${JSON.stringify(label)}).click()`);
+const activeTab = () => js(`(${tabLabel})(document.querySelector('.catalog-types button[aria-pressed=true]'))`);
 const url = () => js(`location.search`);
-const labels = () => js(`[...document.querySelectorAll('.catalog-side label')].map(l=>l.textContent)`);
+const labels = async () => { await openRefine(); return js(`[...document.querySelectorAll('.catalog-refine label')].map(l=>l.textContent)`); };
 const pagerText = () => js(`[...document.querySelectorAll('.catalog [aria-live=polite]')].map(e=>e.textContent).find(t=>t.startsWith('Showing'))`);
 
 try {
@@ -42,11 +48,13 @@ try {
   // products
   await go(`${BASE}/products`);
   let v = await js(visible);
-  check("products page 1 shows 9 (3 x 3)", v.length === 9, v.join(", "));
-  check("pager reads 1 to 9 of 12", (await pagerText()) === "Showing 1 to 9 of 12");
-  check("grid is 3 columns at 1440", (await js(`getComputedStyle(document.querySelector('.card-grid')).gridTemplateColumns.split(' ').length`)) === 3);
+  check("products page 1 shows 8", v.length === 8, v.join(", "));
+  check("pager reads 1 to 8 of 12", (await pagerText()) === "Showing 1 to 8 of 12");
+  check("editorial rows by default", await js(`document.querySelector('.card-grid').dataset.view === 'list'`));
+  await js(`[...document.querySelectorAll('.catalog-bar .astryx-segmented-control-item, .catalog-bar [role=radio]')].find(b => b.textContent.trim() === 'Grid').click()`); await sleep(300);
+  check("Grid view is 3 columns at 1440", (await js(`getComputedStyle(document.querySelector('.card-grid')).gridTemplateColumns.split(' ').length`)) === 3, await js(`getComputedStyle(document.querySelector('.card-grid')).gridTemplateColumns`));
   await js(`document.querySelector('.astryx-pagination [aria-label="Go to next page"]').click()`); await sleep(400);
-  check("Next shows the other 3 and puts page=2 in the URL", (await js(visible)).length === 3 && (await url()) === "?page=2", await url());
+  check("Next shows the other 4 and puts page=2 in the URL", (await js(visible)).length === 4 && (await url()) === "?page=2", await url());
   await go(`${BASE}/products?category=roofing`);
   v = await js(visible);
   check("?category=roofing opens the roofing tab", v.length === 4 && v.includes("AAC blocks") && (await activeTab()).startsWith("Roofing"), v.join(", "));
@@ -62,7 +70,7 @@ try {
   await go(`${BASE}/properties`);
   v = await js(visible);
   check("properties shows the 6 live listings, not the sold one", v.length === 6 && !v.includes("Corner residential plot"), v.join(", "));
-  check("type tabs per PRD", (await js(`[...document.querySelectorAll('.catalog-side input[type=radio]')].map(${radioLabel}).join('|')`)) === "All|Apartments and houses|Plots and land|Commercial|Agricultural");
+  check("type tabs per PRD", (await js(`[...document.querySelectorAll('.catalog-types button')].map(${tabLabel}).join('|')`)) === "All|Apartments and houses|Plots and land|Commercial|Agricultural", await js(`[...document.querySelectorAll('.catalog-types button')].map(${tabLabel}).join('|')`));
   check("no Bedrooms filter on All", !(await labels()).includes("Bedrooms"), (await labels()).join(","));
   await tab("Plots and land"); await sleep(300);
   check("Plots tab: 2 listings, ?type=plot", (await js(visible)).length === 2 && (await url()) === "?type=plot", await url());
@@ -93,13 +101,13 @@ try {
   check("sold page says sold, no enquiry button", await js(`document.body.textContent.includes('This property has been sold') && !document.body.textContent.includes('Enquire about property')`));
 
   await go(`${BASE}/`);
-  check("home features the 6 live properties in a carousel", (await js(`document.querySelectorAll('.carousel-card').length`)) === 6);
+  check("home features one property as a spread and the other 5 below", (await js(`document.querySelectorAll('.maison-spread').length`)) === 1 && (await js(`document.querySelectorAll('.card-grid > li').length`)) === 5);
 
   await cdp("Emulation.setDeviceMetricsOverride", { width: 375, height: 800, deviceScaleFactor: 1, mobile: true });
   await go(`${BASE}/properties`);
-  check("phone: sidebar hidden, Filters button shown", await js(`getComputedStyle(document.querySelector('.catalog-side')).display === 'none' && [...document.querySelectorAll('.filters-toggle button')].some(b => b.textContent.startsWith('Filters'))`));
-  await js(`[...document.querySelectorAll('.filters-toggle button')].find(b => b.textContent.startsWith('Filters')).click()`); await sleep(500);
-  check("phone: Filters opens the drawer", await js(`!!document.querySelector('.astryx-drawer') && [...document.querySelectorAll('.astryx-drawer button')].some(b => b.textContent.startsWith('Show'))`));
+  check("phone: Refine button shown", await js(`[...document.querySelectorAll('.catalog-bar button')].some(b => b.textContent.startsWith('Refine'))`));
+  await openRefine();
+  check("phone: Refine opens the drawer", await js(`!!document.querySelector('.catalog-refine') && [...document.querySelectorAll('.astryx-drawer button')].some(b => b.textContent.startsWith('Show'))`));
   check("phone: no sideways scroll", await js(`document.documentElement.scrollWidth <= 375`), String(await js(`document.documentElement.scrollWidth`)));
 } catch (e) { check("crashed", false, e.message); }
 console.log(out.join("\n"));

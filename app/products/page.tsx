@@ -34,9 +34,9 @@ export default function ProductsPage() {
     <>
       <Header />
       <main id="main">
-        <PageHead crumb="Products" title="Steel, roofing and concrete products" lead="Compare grades and standards, then request a quote for your site." />
+        <PageHead crumb="Materials" title="Specified, not just supplied" lead="Steel, roofing and concrete described by grade and standard. Compare, then request a quote for your site." />
 
-        <section className="band band--tight" aria-label="Product catalogue">
+        <section className="band band--tight" aria-label="Product catalogue" style={{ paddingTop: 0 }}>
           <div className="page">
             <VStack gap={6}>
               {isSample && <Banner status="info" title="Design preview" description="Product lines and specifications are typical industry values, not confirmed stock, and the photographs are illustrative. Prices are quoted per enquiry." />}

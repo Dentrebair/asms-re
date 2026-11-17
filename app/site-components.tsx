@@ -1,9 +1,7 @@
 import { Heading, Text } from "@astryxdesign/core/Text";
 import { Link } from "@astryxdesign/core/Link";
 import { Divider } from "@astryxdesign/core/Divider";
-import { BreadcrumbItem, Breadcrumbs } from "@astryxdesign/core/Breadcrumbs";
-import { Grid } from "@astryxdesign/core/Grid";
-import { HStack, VStack } from "@astryxdesign/core/Layout";
+import { VStack } from "@astryxdesign/core/Layout";
 import { areaLabel, priceLabel, type ProductRecord, type PropertyRecord } from "@/lib/content";
 import { COMPANY } from "@/lib/company";
 import { listingTag, shortDate } from "@/lib/property";
@@ -25,6 +23,7 @@ export function propertyCardData(p: PropertyRecord): ListingCardData {
     title: p.title,
     image: p.images[0] ? { src: p.images[0].srcSmall, alt: p.images[0].alt } : null,
     photoCount: p.images.length,
+    kicker: p.reference,
     tag: listingTag(p),
     location: [p.location, p.locality].filter(Boolean).join(" · "),
     facts: [
@@ -42,7 +41,7 @@ export function productCardData(p: ProductRecord, categoryName?: string): Listin
     href: `/products/${p.slug}`,
     title: p.name,
     image: p.image ? { src: p.image.srcSmall, alt: p.image.alt } : null,
-    tag: categoryName,
+    kicker: categoryName,
     summary: p.summary,
     facts: p.specs.slice(0, 3),
     value: "Quote on request",
@@ -75,33 +74,38 @@ const FOOTER_LINKS = [
 export function Footer({ credits = [] }: { credits?: Credit[] }) {
   return (
     <ForestTheme>
-      <footer className="site-footer band band--forest">
+      <footer className="site-footer maison-footer">
         <div className="page">
-          <VStack gap={8}>
-            <Grid columns={{ minWidth: 280, repeat: "fit" }} gap={8}>
-              <VStack gap={4}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimiser */}
-                <img className="footer-logo" src="/brand/logo-full-light.webp" alt={`${BRAND}, construction firm. Real expertise, real estates, real buildings. Legacy since ${COMPANY.since}.`} width={487} height={320} loading="lazy" />
-                <Text type="large" as="p">If a listing or a product fits what you are planning, write to us with its reference. We reply with the verified details.</Text>
+          <VStack gap={10}>
+            <VStack gap={4} hAlign="center">
+              {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimiser */}
+              <img className="footer-logo" src="/brand/logo-full-light.webp" alt={`${BRAND}, construction firm. Real expertise, real estates, real buildings. Legacy since ${COMPANY.since}.`} width={487} height={320} loading="lazy" />
+              <Heading level={2} type="display-2" justify="center" textWrap="balance">Land worth building on, since {COMPANY.since}.</Heading>
+            </VStack>
+            <Divider />
+            <div className="maison-footer-cols">
+              <VStack gap={3}>
+                <Text type="supporting" className="eyebrow">The house</Text>
+                {FOOTER_LINKS.slice(0, 6).map((l) => <Link key={l.href} href={l.href} isStandalone>{l.label}</Link>)}
               </VStack>
               <VStack gap={3} className="footer-contact">
-                <Heading level={2} type="display-3">Visit or call</Heading>
+                <Text type="supporting" className="eyebrow">Concierge</Text>
                 <Link href={COMPANY.phoneHref} isStandalone>{COMPANY.phone}</Link>
                 <Link href={`mailto:${COMPANY.email}`} isStandalone>{COMPANY.email}</Link>
                 <Text color="secondary" as="p">{COMPANY.address.join(", ")}</Text>
+                <Text color="secondary" as="p">Visits by appointment</Text>
               </VStack>
-            </Grid>
-            <nav aria-label="Footer">
-              <HStack gap={5} wrap="wrap">
-                {FOOTER_LINKS.map((l) => <Link key={l.href} href={l.href} isStandalone>{l.label}</Link>)}
+              <VStack gap={3}>
+                <Text type="supporting" className="eyebrow">Notices</Text>
+                {FOOTER_LINKS.slice(6).map((l) => <Link key={l.href} href={l.href} isStandalone>{l.label}</Link>)}
                 <Link href="/admin" rel="nofollow" isStandalone color="secondary">Staff login</Link>
-              </HStack>
-            </nav>
+              </VStack>
+            </div>
             <Divider />
-            <VStack gap={2}>
-              <Text type="supporting" as="p">© {BRAND}. Continuing a legacy since {COMPANY.since}. Chennai, Tamil Nadu.</Text>
+            <VStack gap={2} hAlign="center">
+              <Text type="supporting" as="p" justify="center">© {BRAND} · Chennai, Tamil Nadu · Continuing a legacy since {COMPANY.since}</Text>
               {credits.length > 0 && (
-                <Text type="supporting" as="p" data-credits>
+                <Text type="supporting" as="p" justify="center" data-credits>
                   Photographs: {credits.map((c, i) => (
                     <span key={c.source}>
                       {i > 0 && "; "}
@@ -124,18 +128,15 @@ export function creditsFor(items: { name: string; image: { credit?: Omit<Credit,
   return items.flatMap((item) => (item.image?.credit ? [{ label: item.name, ...item.image.credit }] : []));
 }
 
-/** Portal page header: breadcrumbs, a compact title, a lead line, and optional actions. */
+/** Maison page header: an eyebrow, a large serif title, a lead line, and optional content. */
 export function PageHead({ title, lead, crumb, children }: { title: string; lead?: string; crumb?: string; children?: React.ReactNode }) {
   return (
     <section className="page-head" aria-labelledby="page-title">
       <div className="page">
-        <VStack gap={3}>
-          <Breadcrumbs label="Breadcrumb">
-            <BreadcrumbItem href="/">Home</BreadcrumbItem>
-            <BreadcrumbItem isCurrent>{crumb ?? title}</BreadcrumbItem>
-          </Breadcrumbs>
-          <Heading level={1} type="display-3" id="page-title" textWrap="balance">{title}</Heading>
-          {lead && <Text color="secondary" as="p" textWrap="pretty">{lead}</Text>}
+        <VStack gap={4} hAlign="center">
+          <Text type="supporting" className="eyebrow">{crumb ?? "ASMS‑ROUNAQH"}</Text>
+          <Heading level={1} type="display-1" id="page-title" justify="center" textWrap="balance">{title}</Heading>
+          {lead && <Text type="large" color="secondary" as="p" justify="center" textWrap="pretty" className="measure">{lead}</Text>}
           {children}
         </VStack>
       </div>

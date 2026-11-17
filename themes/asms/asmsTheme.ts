@@ -1,81 +1,85 @@
-// ASMS-Rounaqh theme for Astryx: the brand's forest green, gold and warm paper on top
-// of Astryx's neutral theme. Edit, then run `npm run theme:build`; the site imports the
-// generated app/astryx/asms.css and asms.js.
-//
-// Light mode is the site. Dark mode is the brand's forest "field" (paper text on deep
-// green, gold accents): sections that sit on green nest <Theme mode="dark">, so every
-// Astryx component inside them picks the right colours with no extra CSS.
+// ASMS-Rounaqh "Maison" theme (branch astryx-maison): an editorial, premium look.
+// Light mode is ivory paper with ink-black type and buttons; dark mode is noir with ivory
+// type and champagne-gold accents. Sections that sit on black nest <ForestTheme> (the
+// dark-band wrapper), so every Astryx component inside them follows. Square corners and a
+// high-contrast serif for headings. Run `npm run theme:build` after editing.
 import { defineTheme } from "@astryxdesign/core/theme";
 import { neutralTheme } from "@astryxdesign/theme-neutral";
 
 const c = {
-  forest: "#0F3E33", forestDeep: "#082D26", forestMid: "#1E5446", forestRule: "#3B6357",
-  gold: "#C28D36", goldDeep: "#8A5E17", goldLight: "#DEB870",
-  paper: "#F8F5EE", paper2: "#EEE9DE", paper3: "#E2DCCE", white: "#FFFFFF",
-  ink: "#0C221B", muted: "#55615B", rule: "#CCD0C3",
-  onField: "#F5F2E9", onField2: "#C6CCB4",
-  error: "#BE2323", errorOnField: "#FF9C8F", success: "#21763C", successOnField: "#8FD3A2",
+  ivory: "#F5F1EA", ivory2: "#ECE6DB", ivory3: "#E2DACB", paper: "#FBF9F5",
+  ink: "#12110F", ink2: "#3A3732", stone: "#6B655C", rule: "#D4CCBE",
+  noir: "#0F0E0C", noir2: "#181715", noir3: "#22201C", noirRule: "#3A3631",
+  bone: "#EFE9DF", bone2: "#A59C8E",
+  gold: "#C9AE7C", goldDeep: "#8C6D3F", goldMid: "#A8874F",
+  error: "#A3261F", errorNoir: "#F09A8E", success: "#3F6B4A", successNoir: "#9CC7A6",
 };
 
 export const asmsTheme = defineTheme({
   name: "asms",
   extends: neutralTheme,
   typography: {
-    scale: { base: 16, ratio: 1.22 },
-    // next/font serves Albert Sans and Manrope under hashed names exposed as these variables.
-    body: { family: "var(--font-manrope)", fallbacks: "Manrope, ui-sans-serif, system-ui, sans-serif" },
-    heading: { family: "var(--font-albert)", fallbacks: "\"Albert Sans\", ui-sans-serif, system-ui, sans-serif", weights: { 1: "600", 2: "600", 3: "600", 4: "700" } },
+    scale: { base: 16, ratio: 1.3 },
+    // next/font serves the faces under hashed names exposed as these variables.
+    body: { family: "var(--font-body-face)", fallbacks: "Jost, ui-sans-serif, system-ui, sans-serif" },
+    heading: { family: "var(--font-heading-face)", fallbacks: "\"Cormorant Garamond\", Georgia, \"Times New Roman\", serif", weights: { 1: "500", 2: "500", 3: "500", 4: "600" } },
+  },
+  // Keep the light lead weight on phones too (the base theme's phone rule resets it).
+  adaptations: {
+    rules: [{ when: { pointer: "coarse", width: { below: "lg" } }, value: { tokens: { "--text-large-weight": "400" } } }],
   },
   tokens: {
-    // Crisp corners: small on controls, a little more on cards, never pill-shaped fields.
-    "--radius-inner": "3px",
-    "--radius-element": "6px",
-    "--radius-container": "10px",
-    "--radius-page": "16px",
-    "--radius-chat": "16px",
-    "--color-background-body": [c.paper, c.forest],
-    "--color-background-surface": [c.paper, c.forest],
-    "--color-background-card": [c.white, c.forestDeep],
-    "--color-background-popover": [c.white, c.forestDeep],
-    "--color-background-muted": [c.paper2, c.forestDeep],
-    "--color-background-inverted": [c.forest, c.paper],
+    // Lead paragraphs stay light in this look; weight comes from size, not boldness.
+    "--text-large-weight": "400",
+    "--radius-inner": "0px",
+    "--radius-element": "1px",
+    "--radius-container": "2px",
+    "--radius-page": "0px",
+    "--radius-chat": "2px",
 
-    "--color-accent": [c.forest, c.goldLight],
-    "--color-accent-muted": ["#0F3E331F", "#DEB87033"],
-    "--color-on-accent": [c.paper, c.ink],
-    "--color-text-accent": [c.forest, c.goldLight],
-    "--color-icon-accent": [c.goldDeep, c.goldLight],
+    "--color-background-body": [c.ivory, c.noir],
+    "--color-background-surface": [c.ivory, c.noir],
+    "--color-background-card": [c.paper, c.noir2],
+    "--color-background-popover": [c.paper, c.noir3],
+    "--color-background-muted": [c.ivory2, c.noir2],
+    "--color-background-inverted": [c.noir, c.bone],
 
-    "--color-text-primary": [c.ink, c.onField],
-    "--color-text-secondary": [c.muted, c.onField2],
-    "--color-text-disabled": ["#9AA39E", "#7F9A90"],
-    "--color-icon-primary": [c.ink, c.onField],
-    "--color-icon-secondary": [c.muted, c.onField2],
-    "--color-on-dark": c.paper,
+    "--color-accent": [c.ink, c.gold],
+    "--color-accent-muted": ["#12110F14", "#C9AE7C26"],
+    "--color-on-accent": [c.ivory, c.noir],
+    "--color-text-accent": [c.goldDeep, c.gold],
+    "--color-icon-accent": [c.goldMid, c.gold],
+
+    "--color-text-primary": [c.ink, c.bone],
+    "--color-text-secondary": [c.stone, c.bone2],
+    "--color-text-disabled": ["#A39C90", "#6E675D"],
+    "--color-icon-primary": [c.ink, c.bone],
+    "--color-icon-secondary": [c.stone, c.bone2],
+    "--color-on-dark": c.bone,
     "--color-on-light": c.ink,
 
-    "--color-border": ["#0C221B24", "#F5F2E92E"],
-    "--color-border-emphasized": [c.rule, c.forestRule],
-    "--color-neutral": ["#0C221B12", "#F5F2E91F"],
-    "--color-overlay": ["#082D26A6", "#000000B3"],
-    "--color-overlay-hover": ["#0C221B0D", "#F5F2E914"],
-    "--color-overlay-pressed": ["#0C221B1A", "#F5F2E924"],
-    "--color-shadow": ["#0C221B1F", "#00000059"],
-    "--color-track": [c.paper3, c.forestRule],
-    "--color-skeleton": [c.paper3, c.forestRule],
+    "--color-border": ["#12110F24", "#EFE9DF29"],
+    "--color-border-emphasized": [c.rule, c.noirRule],
+    "--color-neutral": ["#12110F0F", "#EFE9DF1A"],
+    "--color-overlay": ["#0F0E0CB3", "#000000CC"],
+    "--color-overlay-hover": ["#12110F0A", "#EFE9DF12"],
+    "--color-overlay-pressed": ["#12110F17", "#EFE9DF21"],
+    "--color-shadow": ["#12110F14", "#00000066"],
+    "--color-track": [c.ivory3, c.noirRule],
+    "--color-skeleton": [c.ivory3, c.noir3],
 
     "--color-success": [c.success, c.success],
-    "--color-text-success": [c.success, c.successOnField],
+    "--color-text-success": [c.success, c.successNoir],
     "--color-error": [c.error, c.error],
-    "--color-text-error": [c.error, c.errorOnField],
-    "--color-warning": [c.gold, c.gold],
-    "--color-on-warning": [c.ink, c.ink],
-    "--color-warning-muted": ["#C28D3633", "#DEB87033"],
-    "--color-on-warning-muted": [c.goldDeep, c.goldLight],
-    "--color-text-warning": [c.goldDeep, c.goldLight],
-    "--color-info": [c.forestMid, c.goldLight],
-    "--color-info-muted": ["#1E544624", "#F5F2E91F"],
-    "--color-on-info-muted": [c.forest, c.onField],
-    "--color-text-info": [c.forestMid, c.goldLight],
+    "--color-text-error": [c.error, c.errorNoir],
+    "--color-warning": [c.goldMid, c.gold],
+    "--color-on-warning": [c.noir, c.noir],
+    "--color-warning-muted": ["#A8874F24", "#C9AE7C2E"],
+    "--color-on-warning-muted": [c.goldDeep, c.gold],
+    "--color-text-warning": [c.goldDeep, c.gold],
+    "--color-info": [c.ink2, c.bone],
+    "--color-info-muted": ["#12110F12", "#EFE9DF1A"],
+    "--color-on-info-muted": [c.ink, c.bone],
+    "--color-text-info": [c.ink2, c.bone],
   },
 });

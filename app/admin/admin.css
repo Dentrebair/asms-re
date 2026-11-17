@@ -158,3 +158,8 @@
 @media (max-width: 760px) {
   .adm-stats { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(124px, 1fr); overflow-x: auto; scrollbar-width: none; }
 }
+
+/* The public site's letter-spaced capitals stay out of the admin: buttons carry emails and
+   phone numbers here, and figures read better in the text face. */
+.adm .astryx-button { text-transform: none; letter-spacing: normal; font-size: 14px; }
+.adm .adm-stats .astryx-text { font-family: var(--font-family-body); font-variant-numeric: lining-nums tabular-nums; }

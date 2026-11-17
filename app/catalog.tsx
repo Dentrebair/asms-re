@@ -1,12 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Drawer } from "@astryxdesign/core/Drawer";
-import { Card } from "@astryxdesign/core/Card";
+import { ForestTheme } from "./astryx/themes";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { ArrowUpDown, LayoutGrid, List, Search, SlidersHorizontal } from "lucide-react";
+import { Search, SlidersHorizontal } from "lucide-react";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Token } from "@astryxdesign/core/Token";
 import { Button } from "@astryxdesign/core/Button";
@@ -55,7 +54,7 @@ type State = { tab: string; q: string; sort: string; page: number; values: Recor
 
 const ALL = "all";
 
-export default function Catalog({ label, itemName = ["result", "results"], tabs, search, filters = [], sorts = [], notes = [], pageSize = 9, total, children }: {
+export default function Catalog({ label, itemName = ["result", "results"], tabs, search, filters = [], sorts = [], notes = [], pageSize = 8, total, children }: {
   label: string;
   /** Singular and plural for the result count, e.g. ["property", "properties"]. */
   itemName?: [string, string];
@@ -80,7 +79,7 @@ export default function Catalog({ label, itemName = ["result", "results"], tabs,
   const [tabTotal, setTabTotal] = useState(total);
   const [ready, setReady] = useState(false);
   const [drawer, setDrawer] = useState(false);
-  const [view, setView] = useState<"grid" | "list">("grid");
+  const [view, setView] = useState<"grid" | "list">("list");
   const [counts, setCounts] = useState<Record<string, number>>({});
   const noun = (n: number) => (n === 1 ? itemName[0] : itemName[1]);
 
@@ -208,16 +207,9 @@ export default function Catalog({ label, itemName = ["result", "results"], tabs,
   const emptyType = tabs?.options.find((o) => o.value === state.tab)?.label.toLowerCase();
   const tabCount = (value: string) => (value === ALL ? total : counts[value] ?? 0);
 
-  // One filter panel, shown as a sticky sidebar on wide screens and in a drawer on phones.
-  const panel = (where: "side" | "drawer") => (
-    <VStack gap={5}>
-      {tabs && (
-        <RadioList label={tabs.label} value={state.tab} onChange={(v) => update({ tab: v })} htmlName={`${where}-${tabs.name}`}>
-          {[{ value: ALL, label: tabs.allLabel }, ...tabs.options].map((o) => (
-            <RadioListItem key={o.value} value={o.value} label={`${o.label} (${tabCount(o.value)})`} />
-          ))}
-        </RadioList>
-      )}
+  // Search and the detailed filters live in a Refine panel; the types are text tabs.
+  const panel = (
+    <VStack gap={5} className="catalog-refine">
       {search && (
         <TextInput label="Search" type="search" startIcon={Search} value={state.q} placeholder={search} hasClear
           onChange={(v) => update({ q: v.slice(0, 80) }, "replace")} />
@@ -232,74 +224,76 @@ export default function Catalog({ label, itemName = ["result", "results"], tabs,
   );
 
   return (
-    <div className="catalog" data-layout="portal">
-      <aside className="catalog-side" role="search" aria-label={`Filter ${label}`}>
-        <Card padding={5}>
-          <VStack gap={4}>
-            <HStack gap={2} vAlign="center"><SlidersHorizontal size={18} aria-hidden="true" /><Heading level={3}>Filters</Heading></HStack>
-            {panel("side")}
-          </VStack>
-        </Card>
-      </aside>
-
-      <div className="catalog-main">
-        <VStack gap={4}>
-          <div className="results-bar">
-            <VStack gap={1}>
-              <Heading level={2} role="status" className="result-count">
-                {count === total ? `${total} ${noun(total)}` : `${count} of ${total} ${noun(total)}`}
-              </Heading>
-              {note && <Text color="secondary" as="p" className="catalog-note">{note}</Text>}
-            </VStack>
-            <HStack gap={2} vAlign="end" wrap="wrap">
-              <span className="filters-toggle">
-                <Button label={`Filters${chips.length ? ` (${chips.length})` : ""}`} icon={<SlidersHorizontal size={16} />} onClick={() => setDrawer(true)} />
-              </span>
-              {sorts.length > 1 && (
-                <Selector label="Sort by" isLabelHidden size="sm" startIcon={ArrowUpDown} value={state.sort}
-                  options={sorts.map((x) => ({ value: x.value, label: x.label }))} onChange={(v) => update({ sort: v })} />
-              )}
-              <SegmentedControl label="View" value={view} onChange={(v) => setView(v as "grid" | "list")} size="sm">
-                <SegmentedControlItem value="grid" label="Grid" icon={<LayoutGrid size={16} />} />
-                <SegmentedControlItem value="list" label="List" icon={<List size={16} />} />
-              </SegmentedControl>
-            </HStack>
+    <div className="catalog" data-layout="maison">
+      <div className="catalog-bar" role="search" aria-label={`Filter ${label}`}>
+        {tabs ? (
+          <div className="catalog-types" role="group" aria-label={tabs.label}>
+            {[{ value: ALL, label: tabs.allLabel }, ...tabs.options].map((o) => (
+              <button key={o.value} type="button" aria-pressed={state.tab === o.value} onClick={() => update({ tab: o.value })}>
+                {o.label}<span>{tabCount(o.value)}</span>
+              </button>
+            ))}
           </div>
+        ) : <span />}
+        <HStack gap={3} vAlign="center" wrap="wrap">
+          {(search || visibleFilters.length > 0) && (
+            <Button label={`Refine${chips.length ? ` (${chips.length})` : ""}`} variant="ghost" size="sm" icon={<SlidersHorizontal size={14} />} onClick={() => setDrawer(true)} />
+          )}
+          {sorts.length > 1 && (
+            <Selector label="Sort by" isLabelHidden size="sm" value={state.sort}
+              options={sorts.map((x) => ({ value: x.value, label: x.label }))} onChange={(v) => update({ sort: v })} />
+          )}
+          <SegmentedControl label="View" value={view} onChange={(v) => setView(v as "grid" | "list")} size="sm">
+            <SegmentedControlItem value="list" label="Editorial" />
+            <SegmentedControlItem value="grid" label="Grid" />
+          </SegmentedControl>
+        </HStack>
+      </div>
 
+      <VStack gap={8}>
+        <div className="results-bar" style={{ paddingTop: "var(--spacing-8)" }}>
+          <VStack gap={2}>
+            <Text type="supporting" className="eyebrow result-count" role="status">
+              {count === total ? `${total} ${noun(total)}` : `${count} of ${total} ${noun(total)}`}
+            </Text>
+            {note && <Text color="secondary" as="p" className="catalog-note measure">{note}</Text>}
+          </VStack>
           {chips.length > 0 && (
             <HStack gap={2} wrap="wrap" aria-label="Applied filters">
               {chips.map((c) => <Token key={c.key} label={c.text} onRemove={c.clear} />)}
               <Button label="Clear all" variant="ghost" size="sm" onClick={clearAll} />
             </HStack>
           )}
+        </div>
 
-          <ul className="card-grid" data-view={view} ref={grid} aria-label={label}>{children}</ul>
+        <ul className="card-grid" data-view={view} ref={grid} aria-label={label}>{children}</ul>
 
-          {count === 0 && tabTotal === 0 && tabs && (
-            <EmptyState title={`No ${emptyType} listed right now`}
-              description="New listings are added as they are verified, so please check again later, or tell us what you are looking for and we will call you when one fits."
-              actions={<Button href="/contact" label="Tell us what you need" variant="primary" />} />
-          )}
-          {count === 0 && tabTotal > 0 && (
-            <EmptyState title="Nothing matches these choices" description="Try fewer filters, or tell us what you need."
-              actions={<HStack gap={2}>{chips.length > 0 && <Button label="Clear the filters" onClick={clearAll} />}<Button href="/contact" label="Tell us what you need" variant="primary" /></HStack>} />
-          )}
-          {ready && pages > 1 && (
-            <VStack gap={2} hAlign="center">
-              <Pagination page={state.page + 1} totalPages={pages} onChange={(p) => goTo(p - 1)} label={`${label} pages`} />
-              <Text type="supporting" aria-live="polite">Showing {first} to {last} of {count}</Text>
-            </VStack>
-          )}
-        </VStack>
-      </div>
+        {count === 0 && tabTotal === 0 && tabs && (
+          <EmptyState title={`No ${emptyType} in the collection at present`}
+            description="New listings are added as they are verified, so please check again later, or tell us what you are looking for and we will call you when one fits."
+            actions={<Button href="/contact" label="Tell us what you need" variant="primary" />} />
+        )}
+        {count === 0 && tabTotal > 0 && (
+          <EmptyState title="Nothing matches these choices" description="Try fewer filters, or tell us what you need."
+            actions={<HStack gap={2}>{chips.length > 0 && <Button label="Clear the filters" onClick={clearAll} />}<Button href="/contact" label="Tell us what you need" variant="primary" /></HStack>} />
+        )}
+        {ready && pages > 1 && (
+          <VStack gap={2} hAlign="center">
+            <Pagination page={state.page + 1} totalPages={pages} onChange={(p) => goTo(p - 1)} label={`${label} pages`} />
+            <Text type="supporting" aria-live="polite">Showing {first} to {last} of {count}</Text>
+          </VStack>
+        )}
+      </VStack>
 
-      <Drawer isOpen={drawer} onOpenChange={setDrawer} label={`Filter ${label}`} side="start" width={340}>
-        <VStack gap={5} padding={1}>
-          <Heading level={2}>Filters</Heading>
-          {panel("drawer")}
-          <Button label={`Show ${count} ${count === 1 ? "result" : "results"}`} variant="primary" width="100%" onClick={() => setDrawer(false)} />
-        </VStack>
-      </Drawer>
+      <ForestTheme>
+        <Drawer isOpen={drawer} onOpenChange={setDrawer} label={`Refine ${label}`} side="end" width={380}>
+          <VStack gap={6} padding={2}>
+            <VStack gap={1}><Text type="supporting" className="eyebrow">{label}</Text><Heading level={2} type="display-3">Refine</Heading></VStack>
+            {panel}
+            <Button label={`Show ${count} ${count === 1 ? "result" : "results"}`} variant="primary" width="100%" onClick={() => setDrawer(false)} />
+          </VStack>
+        </Drawer>
+      </ForestTheme>
     </div>
   );
 }

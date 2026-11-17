@@ -6,11 +6,9 @@ import { Footer, Header, PageHead, PropertyCard } from "../site-components";
 import { ForestTheme } from "../astryx/themes";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
-import { Card } from "@astryxdesign/core/Card";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
-import { Grid } from "@astryxdesign/core/Grid";
 import { Heading, Text } from "@astryxdesign/core/Text";
-import { HStack, VStack } from "@astryxdesign/core/Layout";
+import { VStack } from "@astryxdesign/core/Layout";
 
 const AREAS_SQFT = [
   { value: "0-1000", label: "Under 1,000 sq ft" },
@@ -73,9 +71,9 @@ export default function PropertiesPage() {
     <>
       <Header />
       <main id="main">
-        <PageHead crumb="Properties" title="Property for sale around Chennai" lead="Each listing shows price, area, location and document status upfront." />
+        <PageHead crumb="The collection" title="Property in and around Chennai" lead="Each listing is reviewed before it is shown, with price, area, location and document status stated plainly." />
 
-        <section className="band band--tight" aria-label="Listings">
+        <section className="band band--tight" aria-label="Listings" style={{ paddingTop: 0 }}>
           <div className="page">
             <VStack gap={6}>
               {isSample && <Banner status="info" title="Design preview" description="All listing details are placeholders. Only verified ASMS‑ROUNAQH inventory will be published." />}
@@ -89,7 +87,7 @@ export default function PropertiesPage() {
                       data-price={p.price ?? ""} data-area={p.areaSqFt ?? ""} data-posted={p.postedOn ?? ""} data-bhk={p.bhk ?? ""}
                       data-possession={p.possession ?? ""} data-facing={p.facing ?? ""} data-road={p.roadWidthFt ?? ""}
                       data-search={[p.title, p.location, p.locality, p.propertyType, categoryLabel(p.category), p.reference].filter(Boolean).join(" ").toLowerCase()}>
-                      <PropertyCard property={p} priority={i < 3} />
+                      <PropertyCard property={p} priority={i < 2} />
                     </li>
                   ))}
                 </Catalog>
@@ -99,25 +97,19 @@ export default function PropertiesPage() {
         </section>
 
         <ForestTheme>
-          <section className="band band--forest" aria-labelledby="guide-title">
-            <div className="page">
-              <VStack gap={8}>
-                <VStack gap={3}>
-                  <Heading level={2} type="display-3" id="guide-title">What to check before you buy</Heading>
-                  <Text type="large" color="secondary" as="p">Every property should answer the important questions before a visit. Not sure which plot fits? Share your preferred location, intended use and budget range.</Text>
-                </VStack>
-                <Grid columns={{ minWidth: 240, repeat: "fit" }} gap={4}>
-                  {GUIDE.map((g) => (
-                    <Card key={g.title} padding={6}>
-                      <VStack gap={2}><Heading level={3}>{g.title}</Heading><Text color="secondary" as="p">{g.text}</Text></VStack>
-                    </Card>
-                  ))}
-                </Grid>
-                <HStack gap={3} wrap="wrap">
-                  <Button href="/contact" label="Speak with our team" variant="primary" />
-                  <Button href="/" label="Return home" variant="ghost" />
-                </HStack>
+          <section className="band" aria-labelledby="guide-title">
+            <div className="page maison-house-grid">
+              <VStack gap={4}>
+                <Text type="supporting" className="eyebrow">Before you buy</Text>
+                <Heading level={2} type="display-2" id="guide-title" textWrap="balance">What every listing should answer.</Heading>
+                <Text color="secondary" as="p">Not sure which property fits? Share your preferred location, intended use and budget range.</Text>
+                <div><Button href="/contact" label="Speak with the team" variant="primary" /></div>
               </VStack>
+              <ol className="maison-pillars">
+                {GUIDE.map((g, i) => (
+                  <li key={g.title}><a href="/contact"><span className="maison-menu-no">{["I", "II", "III"][i]}</span><VStack gap={2}><Heading level={3} type="display-3">{g.title}</Heading><Text color="secondary" as="p">{g.text}</Text></VStack><span aria-hidden="true">→</span></a></li>
+                ))}
+              </ol>
             </div>
           </section>
         </ForestTheme>

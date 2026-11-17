@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Albert_Sans, Manrope } from "next/font/google";
+import { Cormorant_Garamond, Jost } from "next/font/google";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css"; // first: declares the cascade-layer order Astryx relies on
 import { SiteTheme } from "./astryx/themes";
 
-// Three weights in running use: Albert Sans 600 for display, Manrope 400 and 700.
-const display = Albert_Sans({ variable: "--font-albert", subsets: ["latin"], weight: ["600"], display: "swap" });
-const sans = Manrope({ variable: "--font-manrope", subsets: ["latin"], weight: ["400", "700"], display: "swap" });
+// Maison type: Cormorant Garamond for display, Jost for text and labels.
+const display = Cormorant_Garamond({ variable: "--font-heading-face", subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], display: "swap" });
+const sans = Jost({ variable: "--font-body-face", subsets: ["latin"], weight: ["300", "400", "500"], display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

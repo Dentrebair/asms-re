@@ -59,3 +59,24 @@ export function PhotoGrid({ photos, title }: { photos: Photo[]; title: string })
     </>
   );
 }
+
+/** A horizontal strip of every photo at full height; each opens the Lightbox. */
+export function PhotoStrip({ photos, title }: { photos: Photo[]; title: string }) {
+  const [open, setOpen] = useState(false);
+  const [index, setIndex] = useState(0);
+  return (
+    <>
+      <ul className="maison-photos" aria-label="Photographs">
+        {photos.map((p, i) => (
+          <li key={p.src}>
+            <button type="button" onClick={() => { setIndex(i); setOpen(true); }} aria-label={`Open photo ${i + 1} of ${photos.length}: ${p.alt || title}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={p.src} alt="" loading="lazy" decoding="async" />
+            </button>
+          </li>
+        ))}
+      </ul>
+      <Lightbox isOpen={open} onOpenChange={setOpen} media={photos.map((p) => ({ src: p.src, alt: p.alt || title }))} index={index} onIndexChange={setIndex} hasZoom />
+    </>
+  );
+}

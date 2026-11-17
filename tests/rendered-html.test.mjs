@@ -10,9 +10,9 @@ const content = JSON.parse(await readFile(new URL("../content/content.json", imp
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/&/g, "&(amp;)?");
 
 const pages = [
-  ["index.html", /Find property in and around Chennai/],
-  ["properties.html", /Property for sale around Chennai/],
-  ["products.html", /Steel, roofing and concrete products/],
+  ["index.html", /Property chosen with a builder/],
+  ["properties.html", /Property in and around Chennai/],
+  ["products.html", /Specified, not just supplied/],
   ["contact.html", /Tell us what you are looking for\./],
   ["privacy.html", /What we collect/],
   ["sell.html", /How listing works/],
