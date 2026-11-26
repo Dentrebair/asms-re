@@ -10,7 +10,7 @@
 .adm-link { padding: 4px 0; color: var(--color-text-accent); border: 0; background: none; font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 
 .adm-card { width: min(440px, calc(100% - 32px)); margin: 10vh auto; }
-.adm-brand-mark { display: block; width: auto; height: 64px; }
+.adm-brand-mark { display: block; align-self: flex-start; width: auto; max-width: 100%; height: 64px; object-fit: contain; }
 
 /* Portal shell: Astryx AppShell with a side nav; the top bar keeps the .adm-header hook. */
 .adm-header { width: 100%; }
