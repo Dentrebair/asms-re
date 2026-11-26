@@ -186,9 +186,11 @@ img { max-width: 100%; height: auto; display: block; }
 
 /* ---------- 21 Nov event offer (popup and /event-offer) ---------- */
 /* Popup and shared pieces */
-.event-offer-badge { text-align: center; padding: 16px; border-radius: 12px; background: #F3EAD6; }
+.event-offer-badge { text-align: center; padding: 12px 16px; border-radius: 12px; background: #F3EAD6; }
 .event-offer-big { display: block; margin: 0; font-family: var(--font-albert), sans-serif; font-weight: 600; font-size: clamp(3rem, 11vw, 5.5rem); line-height: 0.95; letter-spacing: -0.03em; color: #0F3E33; }
-.event-offer-what { margin: 6px 0 0; font-weight: 700; }
+.event-offer-what { margin: 4px 0 0; font-weight: 700; }
+/* In the popup the banner stays modest so the whole form fits without scrolling. */
+.event-offer-badge .event-offer-big { font-size: clamp(2.5rem, 9vw, 3.25rem); }
 .event-prefix { font-weight: 700; font-size: 0.9rem; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
 .event-fine { font-size: 0.8rem; line-height: 1.45; }
 .event-code { margin: 0; font-size: 1.6rem; font-weight: 700; letter-spacing: 0.04em; color: #0F3E33; }
@@ -196,7 +198,7 @@ img { max-width: 100%; height: auto; display: block; }
 .event-done-tick { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #0F3E33; color: #DEB870; }
 
 /* The landing page: one job, on a deep green hero */
-.event-page { min-height: 100dvh; display: flex; flex-direction: column; background: #F8F5EE; }
+.event-page { --page-width: 1320px; min-height: 100dvh; display: flex; flex-direction: column; background: #F8F5EE; }
 .event-page main { flex: 1; }
 .event-top { background: #F8F5EE; border-bottom: 1px solid #0F3E331F; }
 .event-top-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 10px; }
@@ -219,7 +221,10 @@ img { max-width: 100%; height: auto; display: block; }
 .event-ended { margin: 0; font-weight: 700; color: #DEB870; }
 .event-card { display: grid; gap: 6px; padding: clamp(18px, 3vw, 28px); border-radius: 16px; background: #FFFFFF; color: var(--color-text-primary); box-shadow: 0 24px 60px -24px #000000AA; border-top: 4px solid #DEB870; scroll-margin-top: 16px; }
 .event-terms-band { padding-block: clamp(24px, 4vw, 40px); }
-.event-terms { margin: 12px 0 0; padding-left: 1.25rem; display: grid; gap: 8px; line-height: 1.5; }
+.event-terms { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.event-terms li { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; padding: 16px; border-radius: 12px; background: #FFFFFF; border: 1px solid #0F3E331F; }
+.event-terms p { margin: 0; line-height: 1.5; }
+.event-term-num { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #0F3E33; color: #DEB870; font-weight: 700; font-size: 0.85rem; }
 .event-foot { padding-block: 16px; border-top: 1px solid #0F3E331F; }
 /* Phones: keep the offer short so the form starts on the first screen. */
 @media (max-width: 600px) {

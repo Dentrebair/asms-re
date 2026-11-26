@@ -58,9 +58,9 @@ export default function EventOfferPage() {
         </section>
 
         <section className="event-terms-band" aria-labelledby="terms">
-          <div className="page measure">
+          <div className="page">
             <Heading level={2} id="terms">Offer terms</Heading>
-            <ol className="event-terms">{TERMS.map((t) => <li key={t}>{t}</li>)}</ol>
+            <ol className="event-terms">{TERMS.map((t, i) => <li key={t}><span className="event-term-num num" aria-hidden="true">{i + 1}</span><p>{t}</p></li>)}</ol>
           </div>
         </section>
       </main>

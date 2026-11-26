@@ -4,8 +4,6 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Dialog } from "@astryxdesign/core/Dialog";
 import { DialogHeader } from "@astryxdesign/core/Dialog";
-import { Link } from "@astryxdesign/core/Link";
-import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/Layout";
 import { EVENT, eventPhase, trackEvent } from "@/lib/event";
 import EventForm from "./event-offer/event-form";
@@ -38,15 +36,13 @@ export default function EventPopup() {
   if (!shown) return null;
   return (
     <Dialog isOpen={open} onOpenChange={close} width={440} maxHeight="92dvh" purpose="form" aria-labelledby="event-popup-title">
-      <DialogHeader title={<span id="event-popup-title">Exclusive event offer</span>} subtitle="ASMS‑ROUNAQH · 21 November 2026" onOpenChange={close} />
-      <VStack gap={4}>
+      <DialogHeader title={<span id="event-popup-title">Exclusive event offer</span>} onOpenChange={close} />
+      <VStack gap={3}>
         <div className="event-offer-badge">
           <p className="event-offer-big">25% OFF</p>
-          <p className="event-offer-what">our real estate brokerage commission</p>
+          <p className="event-offer-what">our brokerage commission</p>
         </div>
-        <Text as="p">Register by 21 November, 11:59 PM IST, to claim this benefit on an eligible property transaction.</Text>
-        <EventForm source="popup" />
-        <Text type="supporting" as="p"><Link href={EVENT.path} onClick={() => close(false)}>See the full offer</Link></Text>
+        <EventForm source="popup" compact />
       </VStack>
     </Dialog>
   );

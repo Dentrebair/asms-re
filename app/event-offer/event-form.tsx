@@ -64,7 +64,8 @@ export function BigCountdown() {
 }
 
 /** Name, company and WhatsApp number: register in under a minute, no sign-in. */
-export default function EventForm({ source, onRegistered, showCountdown = true }: { source: RegistrationSource; onRegistered?: () => void; showCountdown?: boolean }) {
+/** `compact` (the popup) swaps the fine print for one short line linking to the full offer. */
+export default function EventForm({ source, onRegistered, showCountdown = true, compact = false }: { source: RegistrationSource; onRegistered?: () => void; showCountdown?: boolean; compact?: boolean }) {
   const now = useNow();
   const [f, setF] = useState({ name: "", company: "", whatsapp: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -142,10 +143,16 @@ export default function EventForm({ source, onRegistered, showCountdown = true }
         <Button type="submit" variant="primary" size="lg" width="100%" isLoading={busy} isDisabled={off}
           label={phase === "closed" ? "Offer closed" : phase === "before" ? "Opens soon" : busy ? "Registering…" : "Claim my 25% discount"} />
         <div role="status" aria-live="polite">{problem && <Banner status="error" title={problem} />}</div>
-        <Text type="supporting" as="p" className="event-fine">
-          No payment required to register. The offer applies to ASMS brokerage commission, not property prices; transaction eligibility and redemption <Link href={`${EVENT.path}#terms`}>terms</Link> apply.
-          Your details are used only for this offer, with no promotional WhatsApp messages (<Link href="/privacy">privacy notice</Link>).
-        </Text>
+        {compact ? (
+          <Text type="supporting" as="p" className="event-fine">
+            No payment needed. Applies to brokerage commission only. <Link href={EVENT.path}>Offer terms</Link> · <Link href="/privacy">Privacy</Link>
+          </Text>
+        ) : (
+          <Text type="supporting" as="p" className="event-fine">
+            No payment required to register. The offer applies to ASMS brokerage commission, not property prices; transaction eligibility and redemption <Link href={`${EVENT.path}#terms`}>terms</Link> apply.
+            Your details are used only for this offer, with no promotional WhatsApp messages (<Link href="/privacy">privacy notice</Link>).
+          </Text>
+        )}
       </VStack>
     </form>
   );
