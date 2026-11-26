@@ -129,7 +129,7 @@ export default function AdminApp() {
               endContent={
                 <HStack gap={2} vAlign="center">
                   <PublishNow notify={notify} />
-                  <span className="adm-user-name"><Text type="supporting">{me.name || me.email}</Text></span>
+                  <span className="adm-user-name"><Text type="supporting">{me.email}</Text></span>
                   <span className="only-wide"><Button variant="ghost" label="Sign out" icon={<LogOut size={16} />} onClick={() => supabase().auth.signOut()} /></span>
                   <span className="only-narrow"><IconButton variant="ghost" label="Sign out" icon={<LogOut size={16} />} onClick={() => supabase().auth.signOut()} /></span>
                 </HStack>
