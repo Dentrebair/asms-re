@@ -141,7 +141,7 @@ export default function AdminApp() {
           <SideNav
             footer={<SideNavItem label="View website" href="/" icon={ExternalLink} />}>
             <SideNavSection title="Manage">
-              {(["enquiries", "event", "submissions", "properties", "products", "sellers", ...(me.role === "owner" ? ["staff"] : [])] as Tab[]).map((t) => {
+              {(["enquiries", "event", "submissions", "properties", "products", "sellers", ...(me.role !== "editor" ? ["staff"] : [])] as Tab[]).map((t) => {
                 const n = t === "enquiries" ? newEnquiries : t === "submissions" ? waiting : 0;
                 return (
                   <SideNavItem key={t} label={TAB_LABELS[t]} icon={TAB_ICONS[t]} isSelected={tab === t} onClick={() => setTab(t)}
@@ -158,7 +158,7 @@ export default function AdminApp() {
           {tab === "properties" && <PropertiesAdmin notify={notify} />}
           {tab === "products" && <ProductsAdmin notify={notify} />}
           {tab === "sellers" && <SellersAdmin notify={notify} />}
-          {tab === "staff" && me.role === "owner" && <StaffAdmin me={me} notify={notify} />}
+          {tab === "staff" && me.role !== "editor" && <StaffAdmin me={me} notify={notify} />}
         </main>
       </AppShell>
       <Toast message={toast?.message ?? null} tone={toast?.tone} onClose={() => setToast(null)} />

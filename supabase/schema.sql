@@ -1,7 +1,9 @@
 -- ASMS–ROUNAQH content schema for Supabase.
 -- Run once in Supabase → SQL Editor. Safe to re-run (idempotent).
 -- Security model: anyone may read *published* rows; only emails listed in
--- public.staff may write; only staff with role 'owner' may manage staff.
+-- public.staff may write; only staff with role 'owner' (or 'super') may manage staff.
+-- A 'super' admin has owner rights but is invisible to everyone else on the panel:
+-- other staff cannot see, change or remove that row, and supers are only added by SQL.
 
 create extension if not exists pg_net;
 
@@ -12,9 +14,12 @@ revoke all on schema private from public;
 create table if not exists public.staff (
   email      text primary key check (email = lower(email) and position('@' in email) > 1),
   name       text,
-  role       text not null default 'editor' check (role in ('owner', 'editor')),
+  role       text not null default 'editor' check (role in ('super', 'owner', 'editor')),
   created_at timestamptz not null default now()
 );
+-- Earlier installs created the role check without 'super'.
+alter table public.staff drop constraint if exists staff_role_check;
+alter table public.staff add constraint staff_role_check check (role in ('super', 'owner', 'editor'));
 
 -- Staff are recognised by the signed-in account's *confirmed* email in auth.users,
 -- not by the email claim in the token: sign-ups stay open for sellers (Google),
@@ -28,7 +33,13 @@ $$;
 create or replace function public.is_owner() returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.staff s join auth.users u on lower(u.email) = s.email
-                  where u.id = auth.uid() and u.email_confirmed_at is not null and s.role = 'owner');
+                  where u.id = auth.uid() and u.email_confirmed_at is not null and s.role in ('owner', 'super'));
+$$;
+
+create or replace function public.is_super() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.staff s join auth.users u on lower(u.email) = s.email
+                  where u.id = auth.uid() and u.email_confirmed_at is not null and s.role = 'super');
 $$;
 
 -- Never leave the panel without an owner.
@@ -221,9 +232,12 @@ alter table public.products           enable row level security;
 alter table public.properties         enable row level security;
 
 drop policy if exists "staff read staff" on public.staff;
-create policy "staff read staff" on public.staff for select to authenticated using ((select public.is_staff()));
+create policy "staff read staff" on public.staff for select to authenticated
+  using ((select public.is_staff()) and (role <> 'super' or (select public.is_super())));
 drop policy if exists "owners manage staff" on public.staff;
-create policy "owners manage staff" on public.staff for all to authenticated using ((select public.is_owner())) with check ((select public.is_owner()));
+create policy "owners manage staff" on public.staff for all to authenticated
+  using ((select public.is_owner()) and (role <> 'super' or (select public.is_super())))
+  with check ((select public.is_owner()) and (role <> 'super' or (select public.is_super())));
 
 drop policy if exists "public read categories" on public.product_categories;
 create policy "public read categories" on public.product_categories for select to anon, authenticated using (true);
@@ -1074,7 +1088,7 @@ grant select, insert, update, delete on public.staff to authenticated;
 grant select, insert, update on public.seller_profiles to authenticated;   -- never delete
 grant select, insert, delete on public.seller_documents to authenticated;  -- never update
 -- Called by the policies and checks above as the visitor's own role.
-grant execute on function public.is_staff(), public.is_owner(), public.is_active_seller() to anon, authenticated;
+grant execute on function public.is_staff(), public.is_owner(), public.is_super(), public.is_active_seller() to anon, authenticated;
 grant execute on function private.safe_media_path(text), private.valid_images(jsonb) to anon, authenticated;
 
 -- ------------------------------------------------------------ seed data ----

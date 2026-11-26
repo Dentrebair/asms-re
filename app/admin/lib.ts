@@ -16,7 +16,7 @@ export function supabase(): SupabaseClient {
 }
 
 // --------------------------------------------------------------- db types --
-export type StaffRow = { email: string; name: string | null; role: "owner" | "editor"; created_at?: string };
+export type StaffRow = { email: string; name: string | null; role: "super" | "owner" | "editor"; created_at?: string };
 export type EnquiryStatus = "new" | "contacted" | "qualified" | "visit_requested" | "negotiation" | "closed_won" | "closed_lost" | "not_interested";
 export type EnquiryRow = {
   id: string;

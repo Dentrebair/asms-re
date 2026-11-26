@@ -10,6 +10,8 @@ const ROLE_OPTIONS = [
   { value: "editor", label: "Editor — properties & products" },
   { value: "owner", label: "Owner — also manages staff" },
 ];
+// Super admins are added by SQL and only ever see their own row here (other staff can't see it at all).
+const SUPER_OPTION = [{ value: "super", label: "Super admin" }];
 import { useEffect, useState, type FormEvent } from "react";
 import { explain, supabase, type StaffRow } from "./lib";
 
@@ -61,8 +63,8 @@ export function StaffAdmin({ me, notify }: { me: StaffRow; notify: Notify }) {
             <li key={r.email}>
               <div className="adm-list-main"><strong>{r.name || r.email}</strong><span>{r.email}{r.email === me.email && " (you)"}</span></div>
               <div className="adm-list-actions">
-                <Selector label={`Role for ${r.email}`} isLabelHidden size="sm" value={r.role} isDisabled={r.email === me.email} options={ROLE_OPTIONS} onChange={(v) => changeRole(r, v as StaffRow["role"])} />
-                <Button type="button" isDisabled={r.email === me.email} onClick={() => remove(r)} variant="destructive" label="Remove" />
+                <Selector label={`Role for ${r.email}`} isLabelHidden size="sm" value={r.role} isDisabled={r.email === me.email || r.role === "super"} options={r.role === "super" ? SUPER_OPTION : ROLE_OPTIONS} onChange={(v) => changeRole(r, v as StaffRow["role"])} />
+                <Button type="button" isDisabled={r.email === me.email || r.role === "super"} onClick={() => remove(r)} variant="destructive" label="Remove" />
               </div>
             </li>
           ))}

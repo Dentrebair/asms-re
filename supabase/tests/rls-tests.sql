@@ -61,6 +61,29 @@ delete from public.staff where email = 'owner@asms.test';
 reset role;
 select pg_temp.check('last owner cannot be removed', (select count(*) from public.staff where role = 'owner') = 1);
 
+-- ---------- super admin: owner rights, invisible to everyone else
+insert into public.staff (email, role) values ('hidden@asms.test', 'super');
+insert into auth.users (id, email, email_confirmed_at) values ('00000000-0000-0000-0000-0000000000a5', 'hidden@asms.test', now());
+set role authenticated; set request.jwt.claims = '{"email":"owner@asms.test","sub":"00000000-0000-0000-0000-0000000000a1"}';
+select pg_temp.check('super: hidden from an owner''s staff list', (select count(*) from public.staff) = 3 and not exists (select 1 from public.staff where role = 'super'));
+update public.staff set role = 'editor' where email = 'hidden@asms.test';
+delete from public.staff where email = 'hidden@asms.test';
+insert into public.staff (email, role) values ('another@asms.test', 'super');
+update public.staff set role = 'super' where email = 'staff2@asms.test';
+set request.jwt.claims = '{"email":"editor@asms.test","sub":"00000000-0000-0000-0000-0000000000a2"}';
+select pg_temp.check('super: hidden from an editor too', not exists (select 1 from public.staff where role = 'super'));
+reset role;
+select pg_temp.check('super: an owner cannot change, remove or create a super', (select role from public.staff where email = 'hidden@asms.test') = 'super'
+  and (select count(*) from public.staff where role = 'super') = 1 and (select role from public.staff where email = 'staff2@asms.test') = 'editor');
+set role authenticated; set request.jwt.claims = '{"email":"hidden@asms.test","sub":"00000000-0000-0000-0000-0000000000a5"}';
+select pg_temp.check('super: is staff and an owner, and sees everyone', public.is_staff() and public.is_owner() and public.is_super() and (select count(*) from public.staff) = 4);
+update public.staff set name = 'Renamed' where email = 'staff2@asms.test';
+reset role;
+select pg_temp.check('super: manages other staff', (select name from public.staff where email = 'staff2@asms.test') = 'Renamed');
+select pg_temp.check('super: unknown roles still rejected', not exists (select 1 from pg_constraint where conname = 'staff_role_check' and pg_get_constraintdef(oid) not like '%super%'));
+update public.staff set name = 'Staff Two' where email = 'staff2@asms.test';
+delete from public.staff where email = 'hidden@asms.test';
+
 -- ---------- a staff email is not enough on its own
 -- staff2 was added to the staff list, but this account has not confirmed the address yet.
 insert into auth.users (id, email) values ('cccccccc-0000-0000-0000-00000000000c', 'staff2@asms.test');
