@@ -12,6 +12,9 @@ RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !=https
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+# The 21 Nov 2026 event offer has ended; printed QR codes now land on the home page.
+RewriteRule ^event-offer/?$ / [L,R=302]
+
 # Drop trailing slashes: /products/ -> /products
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^(.+)/$ /$1 [L,R=301]

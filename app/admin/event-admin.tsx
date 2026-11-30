@@ -6,7 +6,7 @@ import { Card } from "@astryxdesign/core/Card";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Table, pixel, proportional, type TableColumn } from "@astryxdesign/core/Table";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { Heading, Text } from "@astryxdesign/core/Text";
+import { Text } from "@astryxdesign/core/Text";
 import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { Download, RefreshCw, Search } from "lucide-react";
 import { EVENT } from "@/lib/event";
@@ -92,22 +92,10 @@ export function EventAdmin({ notify }: { notify: Notify }) {
         <TextInput type="search" label="Search registrations" isLabelHidden placeholder="Search ID, name, company, number" value={query} onChange={setQuery} hasClear startIcon={Search} />
       </div>
       {rows === null ? <p className="adm-muted">Loading…</p> : visible.length === 0 ? (
-        <div className="adm-empty"><EmptyState isCompact title={rows.length === 0 ? "No registrations yet" : "No registrations match"} description={rows.length === 0 ? "They appear here as people register, until 21 Nov, 11:59 PM IST." : "Try another search."} /></div>
+        <div className="adm-empty"><EmptyState isCompact title={rows.length === 0 ? "No registrations yet" : "No registrations match"} description={rows.length === 0 ? "Registration closed on 21 Nov, 11:59 PM IST." : "Try another search."} /></div>
       ) : (
         <Card padding={0} className="adm-table"><Table<Registration> data={visible} columns={columns} idKey="id" hasHover density="balanced" /></Card>
       )}
-      <div className="adm-group">
-        <Heading level={2}>QR code for the event</Heading>
-        <Text type="supporting" as="p">Print it on the standee and brochures. It opens <strong>{EVENT.qrUrl}</strong>, and every scan is counted above.</Text>
-        <HStack gap={4} vAlign="center" wrap="wrap">
-          {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimiser */}
-          <img src="/event/event-offer-qr.png" alt="QR code linking to the event offer registration page" width={160} height={160} />
-          <VStack gap={2}>
-            <Button href="/event/event-offer-qr.png" label="Download PNG (for print)" icon={<Download size={16} />} />
-            <Button href="/event/event-offer-qr.svg" label="Download SVG (any size)" icon={<Download size={16} />} variant="ghost" />
-          </VStack>
-        </HStack>
-      </div>
     </section>
   );
 }
