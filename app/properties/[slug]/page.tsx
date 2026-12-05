@@ -1,5 +1,7 @@
 import { HERO_IMAGE, allProperties, getProperty, isSampleListing, priceLabel, pricePerSqFt, similarProperties, type PropertyRecord } from "@/lib/content";
 import { categoryLabel, keySpecs, listingTag, shortDate } from "@/lib/property";
+import { breadcrumbLd, propertyDescription, propertyLd } from "@/lib/seo";
+import { JsonLd } from "../../json-ld";
 import { COMPANY } from "@/lib/company";
 import { formatINR, monthlyEmi } from "@/lib/format";
 import { amenityIcon, nearbyIcon } from "@/lib/presets";
@@ -37,7 +39,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Params }) {
   const property = getProperty((await params).slug);
   if (!property) return { title: `Property not available | ${BRAND}`, robots: { index: false } };
-  const description = `${property.propertyType} in ${property.location}, ${priceLabel(property)}${property.stage === "sold" ? ", sold" : ""}.`;
+  const description = propertyDescription(property);
   return {
     title: `${property.title} | ${BRAND}`,
     description,
@@ -107,6 +109,7 @@ export default async function PropertyDetailPage({ params }: { params: Params })
 
   return (
     <>
+      <JsonLd data={[propertyLd(p), breadcrumbLd([{ name: "Home", path: "/" }, { name: "Properties", path: "/properties" }, { name: categoryLabel(p.category), path: `/properties?type=${p.category}` }, { name: p.title, path: `/properties/${p.slug}` }])]} />
       <Header />
       <main id="main" className={sold ? undefined : "has-action-bar"}>
         {/* Title bar: breadcrumbs, title and place on the left; share and WhatsApp on the right. */}

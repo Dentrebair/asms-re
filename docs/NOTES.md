@@ -8,7 +8,7 @@ decision.
 The repository is public. Never write passwords, keys, personal email addresses
 or hosting account details here.
 
-## Where things stand (30 Nov 2026)
+## Where things stand (5 Dec 2026)
 
 - **Live:** https://asmsrounaqh.com, deployed from `main` by GitHub Actions
   (`.github/workflows/deploy-hostinger.yml`) over FTPS to Hostinger.
@@ -19,6 +19,9 @@ or hosting account details here.
 - **Live content:** 3 properties (ASMS-0001 Aranvoyal, ASMS-CHN-0001 Mannady,
   ASMS-TNJ-0001 Thanjavur) and 12 sample products with photo credits.
 - **Admin:** `/admin`. One owner account (reach@) plus a hidden super admin.
+- **Search:** all three property pages indexed by Google (5 Dec). Home title targets
+  "Property & Construction Products in South India". Structured data on the home,
+  property and product pages (`lib/seo.ts`).
 
 ## Next
 
@@ -38,6 +41,26 @@ Waiting on ASMS / the site owner:
 - [ ] Confirm copy: Legal service, Architecture, Civil and Rentals pages.
 - [ ] Supabase step 8 (automatic rebuild when content changes). Optional: step 9
       (email alerts for enquiries), step 10 (Google sign-in for sellers).
+
+SEO:
+
+- [ ] Keyword plan from OpenSEO research (5 Dec; OpenSEO project "ASMS-ROUNAQH", saved
+      keywords and research log there). Monthly searches in India:
+  - [ ] Location page "Plots & land for sale in Thiruvallur" (Avadi plots 590, Avadi land 480,
+        Poonamallee plots 480, Thiruvallur land 260, farm/agri land 170): small local sites
+        rank here, and the Aranvoyal listing belongs on it.
+  - [ ] Location page "Plots & property for sale in Thanjavur" (720): local sites rank; holds
+        the Thanjavur campus.
+  - [ ] Own page for PEB structures, "PEB manufacturers / pre-engineered buildings in Chennai"
+        (210), instead of a section of `/services`.
+  - [ ] Google Business Profile for ASMS‑ROUNAQH: Google's map results sit above every
+        website for "PEB manufacturers in Chennai".
+  - Skip for now: broad Chennai terms (plots 4,400, land 3,600, commercial 2,900); the big
+    property portals own page one. "College for sale" has no measurable searches.
+- [ ] Optional: connect Search Console to the OpenSEO project, so it can show real queries
+      and positions.
+- [ ] After deploy: check the home page and a property page in Google's Rich Results Test,
+      and watch Search Console → Enhancements for breadcrumb errors.
 
 Engineering:
 
@@ -59,9 +82,20 @@ Engineering:
 | 26 Nov 2026 | The admin header shows the signed-in email, never the staff name | A password had been typed into the name field |
 | 30 Nov 2026 | Event offer removed after it ended; old links and QR codes redirect to `/` | Registrations stay in the admin *Event offer* tab and in Supabase |
 | 30 Nov 2026 | GitHub is the master copy; work from Claude Code on the web | Owner wants no local copies |
+| 5 Dec 2026 | Home page title: "Property & Construction Products in South India \| ASMS‑ROUNAQH" (62 characters) | Owner targets South India, not only Chennai; slightly over the 60-character guide, accepted |
+| 5 Dec 2026 | No Product structured data on product pages, only breadcrumbs | Google flags Product data without prices or reviews as errors |
+| 5 Dec 2026 | Use OpenSEO (openseo.so, connected to Claude Code) for keyword and rank data | Free audit plus pay-per-use DataForSEO data, usable directly by Claude |
+| 5 Dec 2026 | Target local searches (Thiruvallur, Avadi, Poonamallee, Thanjavur, PEB in Chennai), not broad "Chennai" terms | Portals (99acres, MagicBricks, NoBroker, Housing, OLX) own the broad terms; small local sites rank for the local ones |
 
 ## Log
 
+- **5 Dec 2026:** SEO fixes from an audit using OpenSEO's checks: home title for South
+  India, shorter `/services` description, property descriptions built from the listing
+  (area, place, price, opening sentence; about 155 characters), Filters heading fixed
+  (H1→H3 skip). Structured data: business details on the home page, property listing
+  and breadcrumbs on property pages, breadcrumbs on product pages. Earlier Soft 404s on
+  two property pages cleared by Google on its own; all three are indexed. OpenSEO
+  connected; keyword research and a page-one check of 5 searches done (212 + 20 credits).
 - **30 Nov 2026:** Notes file and `CLAUDE.md` added; theme-trial branches pushed to
   GitHub so nothing exists only on the local machine.
 - **30 Nov 2026:** Event offer removed (page, popup, QR code, `qrcode` package).

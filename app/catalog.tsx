@@ -238,7 +238,7 @@ export default function Catalog({ label, itemName = ["result", "results"], tabs,
       <aside className="catalog-side" role="search" aria-label={`Filter ${label}`}>
         <Card padding={5}>
           <VStack gap={4}>
-            <HStack gap={2} vAlign="center"><SlidersHorizontal size={18} aria-hidden="true" /><Heading level={3}>Filters</Heading></HStack>
+            <HStack gap={2} vAlign="center"><SlidersHorizontal size={18} aria-hidden="true" /><Heading level={2}>Filters</Heading></HStack>
             {panel("side")}
           </VStack>
         </Card>

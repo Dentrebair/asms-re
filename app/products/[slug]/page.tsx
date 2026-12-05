@@ -1,6 +1,8 @@
 import { isSample, productCategories } from "@/lib/content";
 import { BRAND, Footer, Header, ListingCardFor, NotAvailablePage, creditsFor } from "../../site-components";
 import QuoteForm from "./quote-form";
+import { breadcrumbLd } from "@/lib/seo";
+import { JsonLd } from "../../json-ld";
 import { AspectRatio } from "@astryxdesign/core/AspectRatio";
 import { Badge } from "@astryxdesign/core/Badge";
 import { Banner } from "@astryxdesign/core/Banner";
@@ -50,6 +52,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 
   return (
     <>
+      <JsonLd data={breadcrumbLd([{ name: "Home", path: "/" }, { name: "Products", path: "/products" }, { name: category.name, path: `/products?category=${category.id}` }, { name: p.name, path: `/products/${p.slug}` }])} />
       <Header />
       <main id="main">
         <section className="detail-head">

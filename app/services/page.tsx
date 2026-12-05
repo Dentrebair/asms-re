@@ -15,7 +15,7 @@ export const dynamic = "force-static";
 
 export const metadata = {
   title: "Services | ASMS‑ROUNAQH",
-  description: "Real estate development, construction, architecture, civil engineering, property legal support, PEB structures, heritage structures, religious architecture and 3D concrete printing from ASMS‑ROUNAQH, Chennai.",
+  description: "Real estate development, construction, architecture, civil engineering, property legal support, PEB and heritage structures, and 3D concrete printing.",
   alternates: { canonical: "/services" },
 };
 

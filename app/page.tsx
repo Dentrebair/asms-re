@@ -16,6 +16,8 @@ import type { PropertyCategory } from "@/lib/content-types";
 import { ForestTheme } from "./astryx/themes";
 import HomeSearch from "./home-search";
 import { Footer, Header, PropertyCard, type Credit } from "./site-components";
+import { organizationLd } from "@/lib/seo";
+import { JsonLd } from "./json-ld";
 
 const HERO_CREDIT: Credit = { label: "Apartments on OMR, Chennai", artist: "Joel Samuel Raj", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0", source: "https://commons.wikimedia.org/wiki/File:An_apartment_in_OMR.jpg" };
 
@@ -38,6 +40,7 @@ export default function Home() {
 
   return (
     <>
+      <JsonLd data={organizationLd()} />
       <Header />
       <main id="main">
         <link rel="preload" as="image" href={HERO_IMAGE} type="image/webp" fetchPriority="high" />

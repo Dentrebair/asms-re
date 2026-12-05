@@ -10,7 +10,7 @@ const sans = Manrope({ variable: "--font-manrope", subsets: ["latin"], weight: [
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "ASMS‑ROUNAQH | Property, construction products and services in Chennai",
+  title: "Property & Construction Products in South India | ASMS‑ROUNAQH",
   description: "Plots and homes in and around Chennai, specified construction products and engineering services from one accountable team.",
   alternates: { canonical: "/" },
   icons: { icon: "/icon.png", apple: "/apple-icon.png" },
