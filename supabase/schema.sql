@@ -497,6 +497,16 @@ create trigger enquiries_notify after insert on public.enquiries for each row ex
 -- changes); everything after that goes through the functions below, so a
 -- listing reaches the website only when staff approve it (PRD section 11).
 
+-- Optional title and description for Google results. Empty means the page builds them:
+-- "<title> | ASMS‑ROUNAQH", and a description from the listing's facts. Staff only:
+-- neither is one of the seller fields below.
+alter table public.properties add column if not exists seo_title text;
+alter table public.properties drop constraint if exists properties_seo_title_check;
+alter table public.properties add constraint properties_seo_title_check check (seo_title is null or char_length(seo_title) between 10 and 70);
+alter table public.properties add column if not exists seo_description text;
+alter table public.properties drop constraint if exists properties_seo_description_check;
+alter table public.properties add constraint properties_seo_description_check check (seo_description is null or char_length(seo_description) between 50 and 170);
+
 -- The fields a seller may fill in. Reference, web address, stage, featured,
 -- dates and the public documents list stay with staff.
 create or replace function private.seller_fields() returns text[]

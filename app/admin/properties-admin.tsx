@@ -205,6 +205,11 @@ function PropertyForm({ initial, notify, onDone }: { initial: PropertyRow; notif
 
       <fieldset id="sec-listing"><legend>Listing</legend>
         <Text label="Title" value={p.title} onChange={setTitle} required placeholder="e.g. East-facing plot in Tambaram" wide />
+        <Text label="Search title" value={p.seo_title ?? null} onChange={(v) => set("seo_title", v)} placeholder="e.g. 6 DTCP Plots for Sale in Aranvoyal, Thiruvallur | ASMS" wide
+          hint={`Shown in Google results. ${(p.seo_title ?? "").length}/60 characters: keep it under 60. Leave empty to use “${p.title || "Title"} | ASMS‑ROUNAQH”.`} />
+        <Text label="Search description" value={p.seo_description ?? null} onChange={(v) => set("seo_description", v)} grow
+          placeholder="What it is, where, size and price, in one or two sentences"
+          hint={`Shown under the title in Google. ${(p.seo_description ?? "").length}/160 characters. Leave empty to build it from the listing.`} />
         <Text label="Reference" value={p.reference} onChange={setReference} required placeholder="e.g. ASMS-0001" hint="Shown to buyers; must be unique." />
         <Text label="Web address (slug)" value={p.slug} onChange={(v) => { setSlugTouched(true); set("slug", slugify(v ?? "")); }} required grow hint={`asmsrounaqh.com/properties/${p.slug || "…"}`} />
         <CategorySelects {...fields} />

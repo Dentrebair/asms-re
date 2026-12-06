@@ -21,6 +21,10 @@ export type PropertyRecord = {
   slug: string;
   reference: string;
   title: string;
+  /** Title for Google results; when empty the page uses "<title> | ASMS‑ROUNAQH". Older content files may not have it. */
+  seoTitle?: string | null;
+  /** Description for Google results; when empty it is built from the listing. */
+  seoDescription?: string | null;
   /** Only "live" listings appear in search; "sold" ones keep their page, marked Sold. */
   stage: "live" | "sold";
   featured: boolean;

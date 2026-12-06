@@ -89,6 +89,8 @@ const content = {
     slug: p.slug,
     reference: p.reference,
     title: p.title,
+    seoTitle: p.seo_title ?? null,
+    seoDescription: p.seo_description ?? null,
     stage: p.stage,
     featured: p.featured,
     category: p.category,

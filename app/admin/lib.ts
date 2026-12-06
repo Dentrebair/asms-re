@@ -70,6 +70,12 @@ export type PropertyRow = {
   slug: string;
   reference: string;
   title: string;
+  /**
+   * Title and description for Google results; staff only. Left out of `emptyProperty`, so
+   * a save sends them only when filled in (and works before the columns exist).
+   */
+  seo_title?: string | null;
+  seo_description?: string | null;
   stage: PropertyStage;
   featured: boolean;
   category: "residential" | "plot" | "commercial" | "agricultural";

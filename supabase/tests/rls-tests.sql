@@ -53,6 +53,14 @@ select pg_temp.check('editor cannot add staff', (select count(*) from public.sta
 select pg_temp.check('each write statement + publish button = 1 rebuild call each (3)', (select count(*) from net.calls) = 3);
 select pg_temp.check('rebuild call targets the repo dispatch URL', (select bool_and(url = 'https://api.github.com/repos/Dentrebair/asms-re/dispatches' and headers ->> 'Authorization' = 'Bearer tok' and body ->> 'event_type' = 'content-updated') from net.calls));
 
+-- ---------- search title (staff only, 10 to 70 characters)
+set role authenticated; set request.jwt.claims = '{"email":"editor@asms.test","sub":"00000000-0000-0000-0000-0000000000a2"}';
+update public.properties set seo_title = 'Published plot for sale in Chennai | ASMS', seo_description = 'A published plot for sale in Chennai, used to check that staff can set this.' where slug = 'pub';
+update public.properties set seo_title = repeat('x', 71) where slug = 'draft';
+reset role;
+select pg_temp.check('staff set a search title; one over 70 characters is refused',
+  (select seo_title from public.properties where slug = 'pub') = 'Published plot for sale in Chennai | ASMS' and (select seo_description from public.properties where slug = 'pub') like 'A published plot%' and (select seo_title from public.properties where slug = 'draft') is null);
+
 -- ---------- owner
 set role authenticated; set request.jwt.claims = '{"email":"owner@asms.test","sub":"00000000-0000-0000-0000-0000000000a1"}';
 insert into public.staff (email, name, role) values ('staff2@asms.test', 'Staff Two', 'editor');
@@ -214,12 +222,13 @@ set role authenticated; set request.jwt.claims = '{"email":"asha@gmail.com","sub
 insert into public.properties (id, slug, reference, title, stage, featured, location)
   values ('cccccccc-0000-0000-0000-00000000000c', 'hack', 'HACK-1', 'Corner plot in Porur', 'live', true, 'Porur, Chennai');
 select pg_temp.check('seller sees her own draft', (select count(*) from public.properties where seller_id = auth.uid()) = 1);
-update public.properties set title = 'East-facing corner plot in Porur', stage = 'live', featured = true, reference = 'X' where id = 'cccccccc-0000-0000-0000-00000000000c';
+update public.properties set title = 'East-facing corner plot in Porur', stage = 'live', featured = true, reference = 'X', seo_title = 'Best plot in Chennai | ASMS', seo_description = 'The best plot in all of Chennai, buy it now before it goes, truly the best.' where id = 'cccccccc-0000-0000-0000-00000000000c';
 select public.submit_listing('cccccccc-0000-0000-0000-00000000000c');  -- incomplete: refused
 reset role;
 select pg_temp.check('seller draft gets a generated reference and stays a draft, not featured',
   (select reference ~ '^ASMS-S[0-9]{4}$' and slug = lower(reference) and stage = 'draft' and not featured and title = 'East-facing corner plot in Porur' and seller_id = 'aaaaaaaa-0000-0000-0000-00000000000a'
    from public.properties where id = 'cccccccc-0000-0000-0000-00000000000c'));
+select pg_temp.check('a seller cannot set the search title or description', (select seo_title is null and seo_description is null from public.properties where id = 'cccccccc-0000-0000-0000-00000000000c'));
 select pg_temp.check('an incomplete listing cannot be submitted', (select stage from public.properties where id = 'cccccccc-0000-0000-0000-00000000000c') = 'draft');
 select pg_temp.check('seller drafts start no rebuild', (select count(*) from net.calls) = 0);
 

@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: { params: Params }) {
   if (!property) return { title: `Property not available | ${BRAND}`, robots: { index: false } };
   const description = propertyDescription(property);
   return {
-    title: `${property.title} | ${BRAND}`,
+    title: property.seoTitle || `${property.title} | ${BRAND}`,
     description,
     alternates: { canonical: `/properties/${property.slug}` },
     openGraph: {

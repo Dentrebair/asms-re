@@ -84,13 +84,26 @@ try {
   await js(`[...document.querySelectorAll('[aria-label="Applied filters"] button')].find(b=>b.textContent.trim()==='Clear all').click()`); await sleep(300);
   check("Clear all", (await js(visible)).length === 9 && (await url()) === "");
   await setSelect("Sort by", "Area, largest first"); await sleep(300);
-  check("sort by area puts the 29.79-acre campus first", (await js(visible))[0] === "Engineering college campus on 29.79 acres");
+  check("sort by area puts the 29.79-acre campus first", (await js(visible))[0] === "Engineering College Campus for Sale in Thanjavur, 29.79 Acres");
   await go(`${BASE}/properties`);
   await js(`document.querySelectorAll('.card-grid > li[data-category="commercial"]').forEach((li) => li.remove())`);
   await tab("Commercial"); await sleep(300);
   check("an empty type still has its tab and says to check again later", (await js(`document.querySelector('.astryx-empty-state')?.textContent ?? ''`)).includes("please check again later"));
   await go(`${BASE}/properties/sold-plot-sample`);
   check("sold page says sold, no enquiry button", await js(`document.body.textContent.includes('This property has been sold') && !document.body.textContent.includes('Enquire about property')`));
+
+  // Property gallery: the Lightbox (and its full-size photos) loads only when a photo is opened.
+  const campus = `${BASE}/properties/star-lion-engineering-college-campus-thanjavur`;
+  await go(campus);
+  check("gallery: no full-size photo in the page before one is opened", await js(`![...document.querySelectorAll('img')].some(i => i.closest('dialog'))`));
+  const openFirst = () => js(`document.querySelector('.gallery-open').click()`);
+  const shown = () => js(`document.querySelector('dialog[open] [data-current] img, dialog[open] img')?.getAttribute('src') ?? ''`);
+  await openFirst(); await sleep(600);
+  check("gallery: clicking the first photo opens it full size", (await shown()).endsWith("star-lion-entrance.webp"), await shown());
+  await cdp("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }); await sleep(600);
+  check("gallery: Escape closes it", await js(`!document.querySelector('dialog[open]')`));
+  await openFirst(); await sleep(600);
+  check("gallery: it opens again", (await shown()).endsWith("star-lion-entrance.webp"));
 
   await go(`${BASE}/`);
   check("home carousel shows at most 8 live properties", (await js(`document.querySelectorAll('.carousel-card').length`)) === 8);
@@ -106,6 +119,9 @@ try {
   await js(`[...document.querySelectorAll('.filters-toggle button')].find(b => b.textContent.startsWith('Filters')).click()`); await sleep(500);
   check("phone: Filters opens the drawer", await js(`!!document.querySelector('.astryx-drawer') && [...document.querySelectorAll('.astryx-drawer button')].some(b => b.textContent.startsWith('Show'))`));
   check("phone: no sideways scroll", await js(`document.documentElement.scrollWidth <= 375`), String(await js(`document.documentElement.scrollWidth`)));
+  await go(campus);
+  const lead = await js(`document.querySelector('.gallery img').currentSrc`);
+  check("phone: the first gallery photo is the small version", lead.endsWith("star-lion-entrance-sm.webp"), lead);
 } catch (e) { check("crashed", false, e.message); }
 console.log(out.join("\n"));
 chrome.kill();

@@ -8,7 +8,7 @@ decision.
 The repository is public. Never write passwords, keys, personal email addresses
 or hosting account details here.
 
-## Where things stand (5 Dec 2026)
+## Where things stand (6 Dec 2026)
 
 - **Live:** https://asmsrounaqh.com, deployed from `main` by GitHub Actions
   (`.github/workflows/deploy-hostinger.yml`) over FTPS to Hostinger.
@@ -21,7 +21,9 @@ or hosting account details here.
 - **Admin:** `/admin`. One owner account (reach@) plus a hidden super admin.
 - **Search:** all three property pages indexed by Google (5 Dec). Home title targets
   "Property & Construction Products in South India". Structured data on the home,
-  property and product pages (`lib/seo.ts`).
+  property and product pages (`lib/seo.ts`). Each property can have its own search
+  title and description (staff only, in the admin *Listing* section); the three live
+  listings got theirs from `supabase/seo-property-pages.sql` (run 6 Dec).
 
 ## Next
 
@@ -37,7 +39,18 @@ Waiting on ASMS / the site owner:
 - [ ] Remove the old WordPress files and database from Hostinger after a backup
       (`/wp-login.php` is still reachable). Delete the stray first upload in the
       account's top-level `public_html`.
-- [ ] Photos for Aranvoyal (ASMS-0001) and Mannady; the phone number for ASMS-0001.
+- [ ] In Search Console, request indexing for the three property pages (their titles and
+      descriptions changed on 6 Dec).
+- [ ] Facts to confirm with ASMS before they go on the listings (nothing is shown until
+      confirmed):
+  - [ ] Aranvoyal (ASMS-0001): photos; DTCP approval number and a copy; patta, chitta and
+        EC; each plot's size, dimensions and facing; whether plots sell one by one; the
+        contact phone number.
+  - [ ] Mannady (ASMS-CHN-0001): price; floors and the area of each; road width and
+        frontage; building age; approved plan; patta and EC; any tenants or rent; photos.
+  - [ ] Thanjavur (ASMS-TNJ-0001): price; title documents; whether the sale includes the
+        running institution or trust, or only the land and buildings; copies of the AICTE
+        and Anna University approvals; road access and distance to Thanjavur town.
 - [ ] Confirm copy: Legal service, Architecture, Civil and Rentals pages.
 - [ ] Supabase step 8 (automatic rebuild when content changes). Optional: step 9
       (email alerts for enquiries), step 10 (Google sign-in for sellers).
@@ -61,6 +74,9 @@ SEO:
       and positions.
 - [ ] After deploy: check the home page and a property page in Google's Rich Results Test,
       and watch Search Console → Enhancements for breadcrumb errors.
+- [ ] About 4 weeks after the property search text goes live (early Jan 2027): in Search
+      Console, compare each property page's impressions, clicks, click rate and queries
+      with the 4 weeks before, and count enquiries per listing in the admin.
 
 Engineering:
 
@@ -85,10 +101,22 @@ Engineering:
 | 5 Dec 2026 | Home page title: "Property & Construction Products in South India \| ASMS‑ROUNAQH" (62 characters) | Owner targets South India, not only Chennai; slightly over the 60-character guide, accepted |
 | 5 Dec 2026 | No Product structured data on product pages, only breadcrumbs | Google flags Product data without prices or reviews as errors |
 | 5 Dec 2026 | Use OpenSEO (openseo.so, connected to Claude Code) for keyword and rank data | Free audit plus pay-per-use DataForSEO data, usable directly by Claude |
+| 6 Dec 2026 | Property pages: a staff-only search title and description per listing (`seo_title`, `seo_description`), falling back to the built ones | Hand-written text reads better in Google than text built from the listing; sellers can't set it |
+| 6 Dec 2026 | Property search titles end "\| ASMS"; listing titles (the H1) say "for Sale in <place>" | Leaves room under 60 characters for the searched words: DTCP plots in Aranvoyal, commercial building in Mannady, engineering college campus in Thanjavur |
+| 6 Dec 2026 | Only facts already on file go on the listings; approvals are "as stated by the owner" or "per brochure" until documents are seen. DTCP approval is never called TNHB approval | Buyers and Google both act on these pages; unverified claims are a legal and trust risk |
+| 6 Dec 2026 | The campus page targets "engineering college campus for sale in Thanjavur", not "Thanjavur plots" | The campus is not a plot; plot searches would bring the wrong buyers |
 | 5 Dec 2026 | Target local searches (Thiruvallur, Avadi, Poonamallee, Thanjavur, PEB in Chennai), not broad "Chennai" terms | Portals (99acres, MagicBricks, NoBroker, Housing, OLX) own the broad terms; small local sites rank for the local ones |
 
 ## Log
 
+- **6 Dec 2026:** Property SEO: search title and description columns (staff only, admin
+  fields with character counts); new listing titles, search text and descriptions for
+  Aranvoyal, Mannady and Thanjavur, plus Thanjavur photo captions, in
+  `supabase/seo-property-pages.sql`, run by the owner the same day. Phones get the 800px first gallery
+  photo, and the photo viewer loads only when opened (it was downloading two full-size
+  photos on every visit): Thanjavur's largest paint on a slow phone went from 4.3 s to
+  1.7 s. Structured data checked against the schema.org vocabulary (0 errors); 0 broken
+  links in the built site. No OpenSEO credits used.
 - **5 Dec 2026:** SEO fixes from an audit using OpenSEO's checks: home title for South
   India, shorter `/services` description, property descriptions built from the listing
   (area, place, price, opening sentence; about 155 characters), Filters heading fixed
